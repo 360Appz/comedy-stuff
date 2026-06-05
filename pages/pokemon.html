@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pokémon Quiz 🎮 — Comedy Playbook</title>
+  <link rel="stylesheet" href="../css/main.css" />
+  <style>
+    /* ── Page layout ── */
+    .poke-arena {
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    .poke-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 28px;
+      flex-wrap: wrap;
+    }
+
+    /* ── Score strip ── */
+    .score-display {
+      display: flex;
+      background: var(--surface);
+      border-radius: var(--r-lg);
+      border: 2px solid var(--border);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .score-item { text-align: center; padding: 12px 16px; }
+    .score-item + .score-item { border-left: 1.5px solid var(--border); }
+    .score-num {
+      font-family: var(--font-display);
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -1px;
+      line-height: 1;
+    }
+    .score-label {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text3);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-top: 3px;
+    }
+
+    /* ── Mystery card ── */
+    .poke-card {
+      background: var(--surface);
+      border-radius: var(--r-xl);
+      border: 2px solid var(--text);
+      box-shadow: 6px 6px 0 var(--text);
+      padding: 32px 24px;
+      text-align: center;
+      min-height: 300px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .poke-question-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--text3);
+      margin-bottom: 8px;
+    }
+    .poke-sprite-wrap {
+      width: 150px; height: 150px;
+      margin: 0 auto 12px;
+    }
+    .poke-sprite {
+      width: 100%; height: 100%;
+      object-fit: contain;
+      image-rendering: pixelated;
+      filter: brightness(0);
+      transition: filter 0.5s ease;
+    }
+    .poke-id {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text3);
+      letter-spacing: 2px;
+      margin-bottom: 4px;
+    }
+    .poke-name {
+      font-family: var(--font-display);
+      font-size: clamp(22px, 5vw, 36px);
+      font-weight: 800;
+      letter-spacing: -1px;
+      text-transform: capitalize;
+      filter: blur(10px);
+      transition: filter 0.4s ease;
+      user-select: none;
+    }
+
+    /* ── Loading dots ── */
+    .loading-pulse { display: flex; gap: 8px; align-items: center; justify-content: center; }
+    .loading-dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: var(--accent1);
+      animation: loading-bounce 0.8s ease-in-out infinite;
+    }
+    .loading-dot:nth-child(2) { animation-delay: 0.15s; background: var(--accent2); }
+    .loading-dot:nth-child(3) { animation-delay: 0.3s; background: var(--accent3); }
+    @keyframes loading-bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    /* ── Guess input ── */
+    .guess-input-row { display: flex; gap: 8px; }
+    .guess-input {
+      flex: 1;
+      min-width: 0;
+      padding: 13px 18px;
+      border-radius: var(--r-pill);
+      border: 2px solid var(--border);
+      font-family: var(--font-body);
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--surface);
+      outline: none;
+      transition: border-color 0.15s, background 0.15s;
+      text-transform: capitalize;
+    }
+    .guess-input:focus { border-color: var(--accent1); box-shadow: 0 0 0 4px rgba(200,255,0,0.15); }
+    .guess-input.correct { border-color: var(--accent1); background: rgba(200,255,0,0.1); }
+    .guess-input.wrong   { border-color: var(--accent2); background: rgba(255,31,109,0.06); }
+    .guess-feedback {
+      text-align: center;
+      margin-top: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      min-height: 20px;
+    }
+
+    /* ── Pokédex Modal ── */
+    .poke-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(10,10,10,0.55);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      z-index: 2000;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+    .poke-modal-backdrop.open {
+      opacity: 1;
+      pointer-events: all;
+    }
+    @media (min-width: 540px) {
+      .poke-modal-backdrop {
+        align-items: center;
+        padding: 24px;
+      }
+    }
+
+    .poke-modal {
+      background: var(--surface);
+      border-radius: var(--r-xl) var(--r-xl) 0 0;
+      border: 2px solid var(--text);
+      box-shadow: 0 -8px 40px rgba(0,0,0,0.2);
+      width: 100%;
+      max-width: 480px;
+      max-height: 92dvh;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 8px 24px 32px;
+      transform: translateY(40px);
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .poke-modal-backdrop.open .poke-modal {
+      transform: translateY(0);
+    }
+    @media (min-width: 540px) {
+      .poke-modal {
+        border-radius: var(--r-xl);
+        box-shadow: 8px 8px 0 var(--text);
+        transform: scale(0.92) translateY(16px);
+        max-height: 88dvh;
+      }
+      .poke-modal-backdrop.open .poke-modal {
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    /* drag handle on mobile */
+    .modal-handle {
+      width: 40px;
+      height: 4px;
+      background: var(--border);
+      border-radius: 2px;
+      margin: 12px auto 20px;
+    }
+    @media (min-width: 540px) { .modal-handle { display: none; } }
+
+    .modal-close {
+      position: absolute;
+      top: 16px; right: 16px;
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border);
+      background: var(--surface2);
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px;
+      line-height: 1;
+      color: var(--text2);
+      transition: background 0.15s, border-color 0.15s;
+      flex-shrink: 0;
+    }
+    .modal-close:hover { background: var(--text); color: var(--bg); border-color: var(--text); }
+
+    .modal-header {
+      position: relative;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .modal-sprite-wrap {
+      width: 160px; height: 160px;
+      margin: 0 auto 12px;
+    }
+    .modal-sprite {
+      width: 100%; height: 100%;
+      object-fit: contain;
+      image-rendering: pixelated;
+      animation: modal-sprite-pop 0.5s cubic-bezier(0.34,1.56,0.64,1) both;
+    }
+    @keyframes modal-sprite-pop {
+      from { transform: scale(0.6); opacity: 0; }
+      to   { transform: scale(1);   opacity: 1; }
+    }
+
+    .modal-id {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text3);
+      letter-spacing: 2px;
+      text-align: center;
+      margin-bottom: 4px;
+    }
+    .modal-name {
+      font-family: var(--font-display);
+      font-size: clamp(28px, 6vw, 44px);
+      font-weight: 800;
+      letter-spacing: -1px;
+      text-transform: capitalize;
+      text-align: center;
+      margin-bottom: 10px;
+    }
+    .modal-types { text-align: center; margin-bottom: 20px; }
+
+    /* ── Type badges ── */
+    .type-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 12px;
+      border-radius: var(--r-pill);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-transform: capitalize;
+      margin: 2px;
+    }
+    .type-fire     { background:#FF7C00;color:#fff; }
+    .type-water    { background:#0066CC;color:#fff; }
+    .type-grass    { background:#3D8B3D;color:#fff; }
+    .type-electric { background:#E8C000;color:#333; }
+    .type-psychic  { background:#CC0066;color:#fff; }
+    .type-ice      { background:#009999;color:#fff; }
+    .type-dragon   { background:#5533CC;color:#fff; }
+    .type-dark     { background:#333355;color:#fff; }
+    .type-fairy    { background:#CC66BB;color:#fff; }
+    .type-normal   { background:#A8A878;color:#fff; }
+    .type-fighting { background:#CC3300;color:#fff; }
+    .type-flying   { background:#6688CC;color:#fff; }
+    .type-poison   { background:#993399;color:#fff; }
+    .type-ground   { background:#CC9933;color:#fff; }
+    .type-rock     { background:#9A8E60;color:#fff; }
+    .type-bug      { background:#669900;color:#fff; }
+    .type-ghost    { background:#553380;color:#fff; }
+    .type-steel    { background:#778899;color:#fff; }
+
+    /* ── Stat rows (inside modal) ── */
+    .modal-stats-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text3);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 12px;
+    }
+    .stat-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      opacity: 0;
+      transform: translateX(-6px);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+    .stat-row.revealed { opacity: 1; transform: translateX(0); }
+    .stat-name {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text3);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      width: 76px;
+      flex-shrink: 0;
+    }
+    .stat-val {
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 800;
+      width: 30px;
+      flex-shrink: 0;
+      text-align: right;
+    }
+    .stat-bar-wrap {
+      flex: 1;
+      height: 7px;
+      background: var(--surface2);
+      border-radius: var(--r-pill);
+      overflow: hidden;
+    }
+    .stat-bar {
+      height: 100%;
+      border-radius: var(--r-pill);
+      width: 0%;
+      transition: width 0.7s cubic-bezier(0.34,1.56,0.64,1);
+    }
+
+    /* ── Modal action buttons ── */
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 24px;
+    }
+    .modal-actions .btn { flex: 1; justify-content: center; }
+
+    /* ── Responsive tweaks ── */
+    @media (max-width: 400px) {
+      .score-item { padding: 10px 10px; }
+      .score-num { font-size: 22px; }
+      .poke-header { flex-direction: column; align-items: stretch; }
+      .score-display { justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-blobs" aria-hidden="true">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
+
+  <nav class="nav">
+    <a href="../index.html" class="nav-logo"><span class="nav-logo-dot"></span><span class="logo-full">COMEDY PLAYBOOK</span><span class="logo-short">CP</span></a>
+    <div class="nav-links">
+      <a href="../index.html" class="nav-link">Home</a>
+      <a href="daily.html" class="nav-link">Daily Drop</a>
+      <a href="playbook.html" class="nav-link">Playbook</a>
+      <a href="quiz.html" class="nav-link">Rapid Fire</a>
+      <a href="flirt.html" class="nav-link">Flirt Lab</a>
+      <a href="comebacks.html" class="nav-link">Comebacks</a>
+      <a href="jokes.html" class="nav-link">Jokes</a>
+      <a href="facts.html" class="nav-link">Fun Facts</a>
+      <a href="wisdom.html" class="nav-link">Wisdom</a>
+      <a href="pokemon.html" class="nav-link active">Pokémon</a>
+    </div>
+    <div class="nav-actions">
+      <button class="nav-sound-btn" id="soundToggle" aria-label="Toggle sound">🔊</button>
+      <button class="burger" id="burgerBtn" aria-expanded="false" aria-label="Toggle menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="mobile-nav" id="mobileNav" aria-hidden="true">
+    <a href="../index.html" class="mobile-nav-link">🏠 Home</a>
+    <a href="daily.html" class="mobile-nav-link">☀️ Daily Drop</a>
+    <a href="playbook.html" class="mobile-nav-link">📖 Playbook</a>
+    <a href="quiz.html" class="mobile-nav-link">⚡ Rapid Fire</a>
+    <a href="flirt.html" class="mobile-nav-link">💘 Flirt Lab</a>
+    <a href="comebacks.html" class="mobile-nav-link">⚔️ Comebacks</a>
+    <a href="jokes.html" class="mobile-nav-link">🎪 Jokes Hub</a>
+    <a href="facts.html" class="mobile-nav-link">🤯 Fun Facts</a>
+    <a href="wisdom.html" class="mobile-nav-link">☯️ Wisdom</a>
+    <a href="pokemon.html" class="mobile-nav-link active">🎮 Pokémon</a>
+  </div>
+
+  <main class="main-content page-wrap page-enter">
+    <section class="section">
+      <div class="poke-arena">
+
+        <!-- Header -->
+        <div class="poke-header">
+          <div>
+            <div class="subheading mb-8">Powered by PokéAPI</div>
+            <h1 class="display-md">Who's That Pokémon? 🎮</h1>
+          </div>
+          <div class="score-display">
+            <div class="score-item">
+              <div class="score-num text-accent1" id="scoreCorrect">0</div>
+              <div class="score-label">Correct ✅</div>
+            </div>
+            <div class="score-item">
+              <div class="score-num text-accent2" id="scoreWrong">0</div>
+              <div class="score-label">Missed ❌</div>
+            </div>
+            <div class="score-item">
+              <div class="score-num" id="scoreTotal">0</div>
+              <div class="score-label">Total</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mystery card -->
+        <div class="poke-card" id="pokeCard">
+          <div class="loading-pulse" id="pokeLoading">
+            <div class="loading-dot"></div>
+            <div class="loading-dot"></div>
+            <div class="loading-dot"></div>
+          </div>
+          <div id="pokeContent" style="display:none;width:100%;text-align:center">
+            <div class="poke-question-label">WHO'S THAT POKÉMON?</div>
+            <div class="poke-sprite-wrap">
+              <img class="poke-sprite" id="pokeSprite" src="" alt="Mystery Pokémon" />
+            </div>
+            <div class="poke-id" id="pokeId"></div>
+            <div class="poke-name" id="pokeName"></div>
+          </div>
+        </div>
+
+        <!-- Guess input -->
+        <div class="mt-16">
+          <div class="guess-input-row">
+            <input class="guess-input" id="guessInput" type="text" placeholder="Type Pokémon name…"
+              onkeydown="if(event.key==='Enter')submitGuess()" autocomplete="off" autocorrect="off" spellcheck="false" />
+            <button class="btn btn-primary" onclick="submitGuess()">Go</button>
+          </div>
+          <div class="guess-feedback" id="guessFeedback"></div>
+        </div>
+
+        <!-- Action buttons -->
+        <div class="flex gap-12 flex-wrap mt-12" style="justify-content:center">
+          <button class="btn btn-accent" id="revealBtn" onclick="revealPokemon()">👁 Reveal</button>
+          <button class="btn btn-outline" onclick="nextPokemon()">🎲 Next</button>
+        </div>
+
+        <!-- Generation filter -->
+        <div class="mt-28">
+          <div class="subheading mb-10">Generation</div>
+          <div class="tab-row" id="genTabs">
+            <button class="tab active" onclick="setGen(1, 898, this)">All</button>
+            <button class="tab" onclick="setGen(1, 151, this)">Gen I</button>
+            <button class="tab" onclick="setGen(152, 251, this)">Gen II</button>
+            <button class="tab" onclick="setGen(252, 386, this)">Gen III</button>
+            <button class="tab" onclick="setGen(387, 493, this)">Gen IV</button>
+            <button class="tab" onclick="setGen(494, 649, this)">Gen V</button>
+          </div>
+        </div>
+
+        <!-- Attribution -->
+        <div style="margin-top:20px;padding:14px 16px;background:var(--surface2);border-radius:var(--r-lg);border:1.5px solid var(--border)">
+          <div style="font-size:11px;color:var(--text3);font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Source</div>
+          <div style="font-size:13px;color:var(--text2)">🎮 <strong>PokéAPI</strong> — pokeapi.co · Free · Open Source · No key required</div>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-text">Comedy Playbook © 2025</div>
+    <div class="footer-links">
+      <a href="../index.html" class="footer-link">Home</a>
+      <a href="jokes.html" class="footer-link">Jokes</a>
+      <a href="facts.html" class="footer-link">Fun Facts</a>
+      <a href="wisdom.html" class="footer-link">Wisdom</a>
+    </div>
+  </footer>
+
+  <!-- ── Pokédex Modal ── -->
+  <div class="poke-modal-backdrop" id="pokeModalBackdrop" role="dialog" aria-modal="true" aria-label="Pokédex entry">
+    <div class="poke-modal" id="pokeModal">
+      <div class="modal-handle"></div>
+      <div class="modal-header">
+        <button class="modal-close" id="modalCloseBtn" aria-label="Close">✕</button>
+      </div>
+
+      <div class="modal-sprite-wrap">
+        <img class="modal-sprite" id="modalSprite" src="" alt="" />
+      </div>
+      <div class="modal-id" id="modalId"></div>
+      <div class="modal-name" id="modalName"></div>
+      <div class="modal-types" id="modalTypes"></div>
+
+      <div class="modal-stats-label">Base Stats</div>
+      <div id="modalStats"></div>
+
+      <div class="modal-actions">
+        <button class="btn btn-outline" onclick="closeModal()">Keep playing</button>
+        <button class="btn btn-accent" onclick="nextFromModal()">🎲 Next</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../js/sounds.js"></script>
+  <script src="../js/nav.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      initNav();
+      initSoundToggle();
+      fetchPokemon();
+
+      document.getElementById('modalCloseBtn').addEventListener('click', closeModal);
+      document.getElementById('pokeModalBackdrop').addEventListener('click', e => {
+        if (e.target === e.currentTarget) closeModal();
+      });
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') closeModal();
+      });
+    });
+
+    function initSoundToggle() {
+      const btn = document.getElementById('soundToggle');
+      let on = true;
+      btn.addEventListener('click', () => {
+        on = SOUNDS.toggle();
+        btn.textContent = on ? '🔊' : '🔇';
+      });
+    }
+
+    const STAT_COLORS = {
+      'hp': '#FF0000',
+      'attack': '#FF8000',
+      'defense': '#FFCC00',
+      'special-attack': '#6666FF',
+      'special-defense': '#55BB55',
+      'speed': '#FF55AA'
+    };
+
+    let genMin = 1, genMax = 898;
+    let currentPokemon = null;
+    let isRevealed = false;
+    let scoreCorrect = 0, scoreWrong = 0;
+
+    function setGen(min, max, btn) {
+      genMin = min; genMax = max;
+      SOUNDS.click();
+      document.querySelectorAll('#genTabs .tab').forEach(t => t.classList.remove('active'));
+      btn.classList.add('active');
+      fetchPokemon();
+    }
+
+    async function fetchPokemon() {
+      showLoading();
+      isRevealed = false;
+      clearGuessUI();
+
+      const id = Math.floor(Math.random() * (genMax - genMin + 1)) + genMin;
+      try {
+        const res = await fetch(`https://pokeapi.co/api/v2/pokemon/${id}`);
+        if (!res.ok) throw new Error('API error');
+        currentPokemon = await res.json();
+        renderPokemon();
+      } catch {
+        showError();
+      }
+    }
+
+    function renderPokemon() {
+      const p = currentPokemon;
+      document.getElementById('pokeLoading').style.display = 'none';
+      document.getElementById('pokeContent').style.display = 'block';
+
+      const sprite = p.sprites.front_default || p.sprites.front_shiny;
+      const img = document.getElementById('pokeSprite');
+      img.src = sprite;
+      img.style.filter = 'brightness(0)';
+
+      document.getElementById('pokeId').textContent = `#${String(p.id).padStart(3, '0')}`;
+      const nameEl = document.getElementById('pokeName');
+      nameEl.textContent = p.name;
+      nameEl.style.filter = 'blur(10px)';
+
+      document.getElementById('revealBtn').style.display = '';
+    }
+
+    function openModal() {
+      const p = currentPokemon;
+      const sprite = p.sprites.front_default || p.sprites.front_shiny;
+
+      document.getElementById('modalSprite').src = sprite;
+      document.getElementById('modalId').textContent = `#${String(p.id).padStart(3, '0')}`;
+      document.getElementById('modalName').textContent = p.name;
+      document.getElementById('modalTypes').innerHTML = p.types.map(t =>
+        `<span class="type-badge type-${t.type.name}">${t.type.name}</span>`
+      ).join('');
+
+      const statsEl = document.getElementById('modalStats');
+      statsEl.innerHTML = p.stats.map((s, i) => {
+        const color = STAT_COLORS[s.stat.name] || 'var(--accent1)';
+        const label = s.stat.name.replace('special-attack', 'Sp. Atk').replace('special-defense', 'Sp. Def');
+        return `
+          <div class="stat-row" id="mStatRow${i}">
+            <div class="stat-name">${label}</div>
+            <div class="stat-val">${s.base_stat}</div>
+            <div class="stat-bar-wrap">
+              <div class="stat-bar" id="mStatBar${i}" style="background:${color}"></div>
+            </div>
+          </div>`;
+      }).join('');
+
+      const backdrop = document.getElementById('pokeModalBackdrop');
+      backdrop.classList.add('open');
+      document.body.style.overflow = 'hidden';
+
+      // Stagger stat bars after modal animates in
+      p.stats.forEach((s, i) => {
+        setTimeout(() => {
+          const row = document.getElementById(`mStatRow${i}`);
+          if (row) row.classList.add('revealed');
+          setTimeout(() => {
+            const bar = document.getElementById(`mStatBar${i}`);
+            const pct = Math.min(Math.round((s.base_stat / 255) * 100), 100);
+            if (bar) bar.style.width = pct + '%';
+          }, 50);
+        }, 200 + i * 70);
+      });
+
+      // Focus trap
+      document.getElementById('modalCloseBtn').focus();
+    }
+
+    function closeModal() {
+      document.getElementById('pokeModalBackdrop').classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    function revealCard() {
+      isRevealed = true;
+      document.getElementById('pokeSprite').style.filter = 'brightness(1)';
+      document.getElementById('pokeName').style.filter = 'blur(0)';
+      document.getElementById('revealBtn').style.display = 'none';
+    }
+
+    window.revealPokemon = function () {
+      if (isRevealed) return;
+      SOUNDS.reveal();
+      revealCard();
+      setTimeout(openModal, 350);
+    };
+
+    window.nextPokemon = function () {
+      SOUNDS.swipe();
+      fetchPokemon();
+    };
+
+    window.nextFromModal = function () {
+      closeModal();
+      setTimeout(() => { SOUNDS.swipe(); fetchPokemon(); }, 200);
+    };
+
+    window.submitGuess = function () {
+      if (isRevealed || !currentPokemon) return;
+      const input = document.getElementById('guessInput');
+      const guess = input.value.trim().toLowerCase();
+      if (!guess) return;
+
+      const correct = currentPokemon.name.toLowerCase();
+      const feedback = document.getElementById('guessFeedback');
+
+      if (guess === correct) {
+        SOUNDS.reveal();
+        input.classList.add('correct');
+        feedback.textContent = '✅ Correct!';
+        feedback.style.color = 'var(--accent1)';
+        scoreCorrect++;
+        document.getElementById('scoreCorrect').textContent = scoreCorrect;
+        document.getElementById('scoreTotal').textContent = scoreCorrect + scoreWrong;
+        revealCard();
+        setTimeout(openModal, 500);
+      } else {
+        input.classList.add('wrong');
+        feedback.textContent = '❌ Nope! Try again…';
+        feedback.style.color = 'var(--accent2)';
+        scoreWrong++;
+        document.getElementById('scoreWrong').textContent = scoreWrong;
+        document.getElementById('scoreTotal').textContent = scoreCorrect + scoreWrong;
+        setTimeout(() => {
+          input.classList.remove('wrong');
+          input.value = '';
+          feedback.textContent = '';
+        }, 1200);
+      }
+    };
+
+    function clearGuessUI() {
+      const input = document.getElementById('guessInput');
+      input.value = '';
+      input.classList.remove('correct', 'wrong');
+      document.getElementById('guessFeedback').textContent = '';
+    }
+
+    function showLoading() {
+      document.getElementById('pokeLoading').style.display = 'flex';
+      document.getElementById('pokeContent').style.display = 'none';
+      clearGuessUI();
+    }
+
+    function showError() {
+      document.getElementById('pokeLoading').style.display = 'none';
+      document.getElementById('pokeContent').style.display = 'block';
+      const nameEl = document.getElementById('pokeName');
+      nameEl.textContent = 'Could not load Pokémon';
+      nameEl.style.filter = 'blur(0)';
+      document.getElementById('pokeId').textContent = '';
+    }
+  </script>
+</body>
+</html>

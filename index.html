@@ -21,7 +21,8 @@
   <nav class="nav" role="navigation" aria-label="Main navigation">
     <a href="index.html" class="nav-logo">
       <span class="nav-logo-dot"></span>
-      COMEDY PLAYBOOK
+      <span class="logo-full">COMEDY PLAYBOOK</span>
+      <span class="logo-short">CP</span>
     </a>
     <div class="nav-links">
       <a href="index.html" class="nav-link active">Home</a>
@@ -30,6 +31,10 @@
       <a href="pages/quiz.html" class="nav-link">Rapid Fire</a>
       <a href="pages/flirt.html" class="nav-link">Flirt Lab</a>
       <a href="pages/comebacks.html" class="nav-link">Comebacks</a>
+      <a href="pages/jokes.html" class="nav-link">Jokes</a>
+      <a href="pages/facts.html" class="nav-link">Fun Facts</a>
+      <a href="pages/wisdom.html" class="nav-link">Wisdom</a>
+      <a href="pages/pokemon.html" class="nav-link">Pokémon</a>
     </div>
     <div class="nav-actions">
       <button class="nav-sound-btn" id="soundToggle" title="Toggle sound" aria-label="Toggle sound effects">🔊</button>
@@ -47,6 +52,10 @@
     <a href="pages/quiz.html" class="mobile-nav-link">⚡ Rapid Fire</a>
     <a href="pages/flirt.html" class="mobile-nav-link">💘 Flirt Lab</a>
     <a href="pages/comebacks.html" class="mobile-nav-link">⚔️ Comebacks</a>
+    <a href="pages/jokes.html" class="mobile-nav-link">🎪 Jokes Hub</a>
+    <a href="pages/facts.html" class="mobile-nav-link">🤯 Fun Facts</a>
+    <a href="pages/wisdom.html" class="mobile-nav-link">☯️ Wisdom</a>
+    <a href="pages/pokemon.html" class="mobile-nav-link">🎮 Pokémon</a>
   </div>
 
   <main class="main-content page-wrap">
@@ -246,6 +255,7 @@
   <script src="js/data.js"></script>
   <script src="js/engine.js"></script>
   <script src="js/sounds.js"></script>
+  <script src="js/nav.js"></script>
   <script>
     // ── Init ──────────────────────────────────────────────
     document.addEventListener('DOMContentLoaded', () => {
@@ -260,18 +270,6 @@
       initTiltCards();
       initSoundToggle();
     });
-
-    // ── Nav ───────────────────────────────────────────────
-    function initNav() {
-      const burger = document.getElementById('burgerBtn');
-      const nav = document.getElementById('mobileNav');
-      burger.addEventListener('click', () => {
-        const open = nav.classList.toggle('open');
-        burger.setAttribute('aria-expanded', open);
-        nav.setAttribute('aria-hidden', !open);
-        SOUNDS.click();
-      });
-    }
 
     // ── Sound toggle ──────────────────────────────────────
     function initSoundToggle() {

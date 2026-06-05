@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wisdom & Advice ☯️ — Comedy Playbook</title>
+  <link rel="stylesheet" href="../css/main.css" />
+  <style>
+    .wisdom-card {
+      background: var(--text);
+      color: var(--bg);
+      border-radius: var(--r-xl);
+      padding: 40px;
+      min-height: 260px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .wisdom-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 4px;
+      background: var(--accent1);
+    }
+    .wisdom-quote-mark {
+      font-size: 72px;
+      line-height: 0.8;
+      color: var(--accent1);
+      font-family: serif;
+      margin-bottom: 8px;
+      display: block;
+    }
+    .wisdom-text {
+      font-family: var(--font-display);
+      font-size: clamp(18px, 2.5vw, 26px);
+      font-weight: 800;
+      line-height: 1.35;
+      letter-spacing: -0.5px;
+      color: var(--bg);
+      flex: 1;
+    }
+    .wisdom-author {
+      margin-top: 20px;
+      font-size: 13px;
+      font-weight: 700;
+      color: rgba(248,248,245,0.5);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+    .advice-card {
+      background: var(--surface);
+      border-radius: var(--r-xl);
+      border: 2px solid var(--accent3);
+      box-shadow: 6px 6px 0 var(--accent3);
+      padding: 40px;
+      min-height: 200px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      position: relative;
+    }
+    .advice-id {
+      position: absolute;
+      top: 16px; right: 16px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--accent3);
+      background: rgba(0,85,255,0.08);
+      padding: 4px 12px;
+      border-radius: var(--r-pill);
+    }
+    .advice-text {
+      font-family: var(--font-display);
+      font-size: clamp(18px, 2.5vw, 26px);
+      font-weight: 800;
+      line-height: 1.35;
+      letter-spacing: -0.5px;
+      color: var(--text);
+    }
+    .loading-pulse {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .loading-dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: var(--accent1);
+      animation: loading-bounce 0.8s ease-in-out infinite;
+    }
+    .loading-dot:nth-child(2) { animation-delay: 0.15s; background: var(--accent2); }
+    .loading-dot:nth-child(3) { animation-delay: 0.3s; background: var(--accent3); }
+    @keyframes loading-bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+    .zenquotes-attr {
+      font-size: 12px;
+      color: rgba(248,248,245,0.35);
+      margin-top: 16px;
+    }
+    .zenquotes-attr a { color: rgba(248,248,245,0.5); text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="bg-blobs" aria-hidden="true">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
+
+  <nav class="nav">
+    <a href="../index.html" class="nav-logo"><span class="nav-logo-dot"></span><span class="logo-full">COMEDY PLAYBOOK</span><span class="logo-short">CP</span></a>
+    <div class="nav-links">
+      <a href="../index.html" class="nav-link">Home</a>
+      <a href="daily.html" class="nav-link">Daily Drop</a>
+      <a href="playbook.html" class="nav-link">Playbook</a>
+      <a href="quiz.html" class="nav-link">Rapid Fire</a>
+      <a href="flirt.html" class="nav-link">Flirt Lab</a>
+      <a href="comebacks.html" class="nav-link">Comebacks</a>
+      <a href="jokes.html" class="nav-link">Jokes</a>
+      <a href="facts.html" class="nav-link">Fun Facts</a>
+      <a href="wisdom.html" class="nav-link active">Wisdom</a>
+      <a href="pokemon.html" class="nav-link">Pokémon</a>
+    </div>
+    <div class="nav-actions">
+      <button class="nav-sound-btn" id="soundToggle" aria-label="Toggle sound">🔊</button>
+      <button class="burger" id="burgerBtn" aria-expanded="false" aria-label="Toggle menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+  <div class="mobile-nav" id="mobileNav" aria-hidden="true">
+    <a href="../index.html" class="mobile-nav-link">🏠 Home</a>
+    <a href="daily.html" class="mobile-nav-link">☀️ Daily Drop</a>
+    <a href="playbook.html" class="mobile-nav-link">📖 Playbook</a>
+    <a href="quiz.html" class="mobile-nav-link">⚡ Rapid Fire</a>
+    <a href="flirt.html" class="mobile-nav-link">💘 Flirt Lab</a>
+    <a href="comebacks.html" class="mobile-nav-link">⚔️ Comebacks</a>
+    <a href="jokes.html" class="mobile-nav-link">🎪 Jokes Hub</a>
+    <a href="facts.html" class="mobile-nav-link">🤯 Fun Facts</a>
+    <a href="wisdom.html" class="mobile-nav-link active">☯️ Wisdom</a>
+    <a href="pokemon.html" class="mobile-nav-link">🎮 Pokémon</a>
+  </div>
+
+  <main class="main-content page-wrap page-enter">
+    <section class="section">
+
+      <!-- Header -->
+      <div class="mb-32">
+        <div class="subheading mb-8">Words worth keeping</div>
+        <h1 class="display-lg">Wisdom & Advice ☯️</h1>
+        <p class="body-lg mt-16" style="color:var(--text2);max-width:600px">
+          Quotes from influential figures throughout history, plus a random piece of advice to carry with you today.
+        </p>
+      </div>
+
+      <div class="grid-2" style="gap:24px;align-items:start">
+
+        <!-- Quote section (ZenQuotes) -->
+        <div>
+          <div class="flex items-center justify-between mb-16 flex-wrap gap-8">
+            <div>
+              <div class="subheading mb-4">ZenQuotes.io</div>
+              <h2 class="heading">Quote of the Moment ☯️</h2>
+            </div>
+            <button class="btn btn-outline btn-sm" onclick="refreshQuote()">🔄 Refresh</button>
+          </div>
+
+          <div class="wisdom-card" id="quoteCard">
+            <div class="loading-pulse" id="quoteLoading">
+              <div class="loading-dot"></div>
+              <div class="loading-dot"></div>
+              <div class="loading-dot"></div>
+            </div>
+            <span class="wisdom-quote-mark" id="quoteMarkEl" style="display:none">"</span>
+            <p class="wisdom-text" id="quoteText" style="display:none"></p>
+            <div class="wisdom-author" id="quoteAuthor" style="display:none"></div>
+            <div class="zenquotes-attr" id="quoteAttr" style="display:none">
+              Quote via <a href="https://zenquotes.io/" target="_blank" rel="noopener">ZenQuotes.io</a>
+            </div>
+          </div>
+
+          <div class="flex gap-8 mt-16 flex-wrap">
+            <button class="btn btn-primary btn-sm" onclick="copyQuote()">📋 Copy Quote</button>
+          </div>
+        </div>
+
+        <!-- Advice section (Advice Slip) -->
+        <div>
+          <div class="flex items-center justify-between mb-16 flex-wrap gap-8">
+            <div>
+              <div class="subheading mb-4">Advice Slip API</div>
+              <h2 class="heading">Today's Advice 💡</h2>
+            </div>
+            <button class="btn btn-outline btn-sm" onclick="refreshAdvice()">🔄 Refresh</button>
+          </div>
+
+          <div class="advice-card" id="adviceCard">
+            <div class="advice-id" id="adviceId" style="display:none"></div>
+            <div class="loading-pulse" id="adviceLoading">
+              <div class="loading-dot"></div>
+              <div class="loading-dot"></div>
+              <div class="loading-dot"></div>
+            </div>
+            <p class="advice-text" id="adviceText" style="display:none"></p>
+          </div>
+
+          <div class="flex gap-8 mt-16 flex-wrap">
+            <button class="btn btn-primary btn-sm" onclick="copyAdvice()">📋 Copy Advice</button>
+          </div>
+
+          <!-- Search advice -->
+          <div class="mt-24">
+            <div class="subheading mb-12">Search Advice</div>
+            <div class="search-bar">
+              <span>🔍</span>
+              <input type="text" id="adviceSearch" placeholder="e.g. love, money, health…" onkeydown="if(event.key==='Enter')searchAdvice()" />
+            </div>
+            <button class="btn btn-outline btn-sm mt-12" onclick="searchAdvice()">Search →</button>
+            <div id="searchResults" style="display:none;margin-top:12px"></div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Attribution -->
+      <div style="margin-top:40px;padding:20px;background:var(--surface2);border-radius:var(--r-lg);border:1.5px solid var(--border)">
+        <div style="font-size:12px;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px">Sources</div>
+        <div style="display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--text2)">
+          <span>☯️ <strong>ZenQuotes.io</strong> — 3,237 quotes · 256 key figures · Free</span>
+          <span>💡 <strong>Advice Slip API</strong> — 10M+ advice requests/year · Free · No key</span>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-text">Comedy Playbook © 2025</div>
+    <div class="footer-links">
+      <a href="../index.html" class="footer-link">Home</a>
+      <a href="jokes.html" class="footer-link">Jokes</a>
+      <a href="facts.html" class="footer-link">Fun Facts</a>
+      <a href="pokemon.html" class="footer-link">Pokémon</a>
+    </div>
+  </footer>
+
+  <script src="../js/sounds.js"></script>
+  <script src="../js/nav.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      initNav();
+      initSoundToggle();
+      fetchQuote();
+      fetchAdvice();
+    });
+
+    function initSoundToggle() {
+      const btn = document.getElementById('soundToggle');
+      let on = true;
+      btn.addEventListener('click', () => {
+        on = SOUNDS.toggle();
+        btn.textContent = on ? '🔊' : '🔇';
+      });
+    }
+
+    // ── Fallback quotes (used if ZenQuotes CORS blocks) ──
+    const FALLBACK_QUOTES = [
+      { q: "The only way to do great work is to love what you do.", a: "Steve Jobs" },
+      { q: "In the middle of every difficulty lies opportunity.", a: "Albert Einstein" },
+      { q: "It does not matter how slowly you go as long as you do not stop.", a: "Confucius" },
+      { q: "Life is what happens when you're busy making other plans.", a: "John Lennon" },
+      { q: "The future belongs to those who believe in the beauty of their dreams.", a: "Eleanor Roosevelt" },
+      { q: "Strive not to be a success, but rather to be of value.", a: "Albert Einstein" },
+      { q: "You miss 100% of the shots you don't take.", a: "Wayne Gretzky" },
+      { q: "Whether you think you can or you think you can't, you're right.", a: "Henry Ford" },
+      { q: "The mind is everything. What you think you become.", a: "Buddha" },
+      { q: "An unexamined life is not worth living.", a: "Socrates" },
+      { q: "Spread love everywhere you go. Let no one ever come to you without leaving happier.", a: "Mother Teresa" },
+      { q: "When you reach the end of your rope, tie a knot in it and hang on.", a: "Franklin D. Roosevelt" },
+    ];
+
+    let currentQuoteText = '';
+    let currentAdviceText = '';
+
+    async function fetchQuote() {
+      showQuoteLoading();
+      try {
+        const res = await fetch('https://zenquotes.io/api/random');
+        if (!res.ok) throw new Error('blocked');
+        const data = await res.json();
+        currentQuoteText = `"${data[0].q}" — ${data[0].a}`;
+        showQuote(data[0].q, data[0].a, true);
+      } catch {
+        const fb = FALLBACK_QUOTES[Math.floor(Math.random() * FALLBACK_QUOTES.length)];
+        currentQuoteText = `"${fb.q}" — ${fb.a}`;
+        showQuote(fb.q, fb.a, false);
+      }
+    }
+
+    function showQuoteLoading() {
+      document.getElementById('quoteLoading').style.display = 'flex';
+      document.getElementById('quoteMarkEl').style.display = 'none';
+      document.getElementById('quoteText').style.display = 'none';
+      document.getElementById('quoteAuthor').style.display = 'none';
+      document.getElementById('quoteAttr').style.display = 'none';
+    }
+
+    function showQuote(q, a, fromApi) {
+      document.getElementById('quoteLoading').style.display = 'none';
+      document.getElementById('quoteMarkEl').style.display = 'block';
+      const textEl = document.getElementById('quoteText');
+      textEl.textContent = q;
+      textEl.style.display = 'block';
+      const authorEl = document.getElementById('quoteAuthor');
+      authorEl.textContent = '— ' + a;
+      authorEl.style.display = 'block';
+      document.getElementById('quoteAttr').style.display = fromApi ? 'block' : 'none';
+    }
+
+    async function fetchAdvice() {
+      showAdviceLoading();
+      try {
+        const res = await fetch('https://api.adviceslip.com/advice', { cache: 'no-cache' });
+        if (!res.ok) throw new Error('API error');
+        const data = await res.json();
+        currentAdviceText = data.slip.advice;
+        showAdvice(data.slip.advice, data.slip.id);
+      } catch {
+        currentAdviceText = "Take it one step at a time.";
+        showAdvice("Take it one step at a time.", null);
+      }
+    }
+
+    function showAdviceLoading() {
+      document.getElementById('adviceLoading').style.display = 'flex';
+      document.getElementById('adviceText').style.display = 'none';
+      document.getElementById('adviceId').style.display = 'none';
+    }
+
+    function showAdvice(text, id) {
+      document.getElementById('adviceLoading').style.display = 'none';
+      const el = document.getElementById('adviceText');
+      el.textContent = text;
+      el.style.display = 'block';
+      const idEl = document.getElementById('adviceId');
+      if (id) {
+        idEl.textContent = `#${id}`;
+        idEl.style.display = 'block';
+      } else {
+        idEl.style.display = 'none';
+      }
+    }
+
+    window.refreshQuote = function() {
+      SOUNDS.click();
+      fetchQuote();
+    };
+
+    window.refreshAdvice = function() {
+      SOUNDS.click();
+      fetchAdvice();
+    };
+
+    window.copyQuote = function() {
+      if (!currentQuoteText) return;
+      navigator.clipboard.writeText(currentQuoteText)
+        .then(() => showToast('📋 Quote copied!'))
+        .catch(() => showToast('Select and copy manually'));
+      SOUNDS.copy();
+    };
+
+    window.copyAdvice = function() {
+      if (!currentAdviceText) return;
+      navigator.clipboard.writeText(currentAdviceText)
+        .then(() => showToast('📋 Advice copied!'))
+        .catch(() => showToast('Select and copy manually'));
+      SOUNDS.copy();
+    };
+
+    window.searchAdvice = async function() {
+      const query = document.getElementById('adviceSearch').value.trim();
+      if (!query) return;
+      SOUNDS.click();
+      const resultsEl = document.getElementById('searchResults');
+      resultsEl.style.display = 'block';
+      resultsEl.innerHTML = '<div style="font-size:13px;color:var(--text3)">Searching…</div>';
+      try {
+        const res = await fetch(`https://api.adviceslip.com/advice/search/${encodeURIComponent(query)}`, { cache: 'no-cache' });
+        const data = await res.json();
+        if (!data.slips || data.slips.length === 0) {
+          resultsEl.innerHTML = '<div style="font-size:13px;color:var(--text3)">No results found. Try another term.</div>';
+          return;
+        }
+        resultsEl.innerHTML = data.slips.slice(0, 5).map(s => `
+          <div class="comeback-item" style="display:flex;align-items:flex-start;gap:12px;padding:12px 16px;border-radius:var(--r-md);background:var(--surface2);border:1.5px solid var(--border);margin-bottom:8px;font-size:14px;line-height:1.5;cursor:pointer"
+               onclick="navigator.clipboard.writeText(this.dataset.t);showToast('📋 Copied!')" data-t="${s.advice.replace(/"/g,'&quot;')}">
+            <span style="color:var(--accent3);font-weight:700;flex-shrink:0">#${s.slip_id}</span>
+            <span>${s.advice}</span>
+          </div>
+        `).join('');
+      } catch {
+        resultsEl.innerHTML = '<div style="font-size:13px;color:var(--text3)">Search unavailable right now.</div>';
+      }
+    };
+
+    window.showToast = function(msg) {
+      const existing = document.querySelector('.toast');
+      if (existing) existing.remove();
+      const t = document.createElement('div');
+      t.className = 'toast'; t.textContent = msg;
+      document.body.appendChild(t);
+      setTimeout(() => { t.classList.add('toast-out'); setTimeout(() => t.remove(), 300); }, 3000);
+    };
+  </script>
+</body>
+</html>

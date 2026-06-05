@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fun Facts 🤯 — Comedy Playbook</title>
+  <link rel="stylesheet" href="../css/main.css" />
+  <style>
+    .fact-card {
+      background: var(--surface);
+      border-radius: var(--r-xl);
+      border: 2px solid var(--text);
+      box-shadow: 8px 8px 0 var(--text);
+      padding: 40px;
+      min-height: 260px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      position: relative;
+      transition: box-shadow 0.15s ease;
+    }
+    .fact-text {
+      font-family: var(--font-display);
+      font-size: clamp(18px, 2.5vw, 26px);
+      font-weight: 800;
+      line-height: 1.35;
+      letter-spacing: -0.5px;
+      color: var(--text);
+    }
+    .fact-source-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text3);
+      text-decoration: none;
+      margin-top: 16px;
+      padding: 4px 12px;
+      border-radius: var(--r-pill);
+      border: 1px solid var(--border);
+      width: fit-content;
+      transition: 0.15s;
+    }
+    .fact-source-link:hover { color: var(--accent3); border-color: var(--accent3); }
+    .source-badge {
+      position: absolute;
+      top: 16px; right: 16px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      background: var(--surface2);
+      padding: 4px 12px;
+      border-radius: var(--r-pill);
+      color: var(--text3);
+    }
+    .loading-pulse {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .loading-dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: var(--accent1);
+      animation: loading-bounce 0.8s ease-in-out infinite;
+    }
+    .loading-dot:nth-child(2) { animation-delay: 0.15s; background: var(--accent2); }
+    .loading-dot:nth-child(3) { animation-delay: 0.3s; background: var(--accent3); }
+    @keyframes loading-bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+    .session-counter {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      padding: 20px 24px;
+      background: var(--surface);
+      border-radius: var(--r-lg);
+      border: 2px solid var(--border);
+    }
+    .session-stat {
+      text-align: center;
+    }
+    .session-stat-num {
+      font-family: var(--font-display);
+      font-size: 36px;
+      font-weight: 800;
+      letter-spacing: -2px;
+      color: var(--text);
+      line-height: 1;
+    }
+    .session-stat-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text3);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-blobs" aria-hidden="true">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
+
+  <nav class="nav">
+    <a href="../index.html" class="nav-logo"><span class="nav-logo-dot"></span><span class="logo-full">COMEDY PLAYBOOK</span><span class="logo-short">CP</span></a>
+    <div class="nav-links">
+      <a href="../index.html" class="nav-link">Home</a>
+      <a href="daily.html" class="nav-link">Daily Drop</a>
+      <a href="playbook.html" class="nav-link">Playbook</a>
+      <a href="quiz.html" class="nav-link">Rapid Fire</a>
+      <a href="flirt.html" class="nav-link">Flirt Lab</a>
+      <a href="comebacks.html" class="nav-link">Comebacks</a>
+      <a href="jokes.html" class="nav-link">Jokes</a>
+      <a href="facts.html" class="nav-link active">Fun Facts</a>
+      <a href="wisdom.html" class="nav-link">Wisdom</a>
+      <a href="pokemon.html" class="nav-link">Pokémon</a>
+    </div>
+    <div class="nav-actions">
+      <button class="nav-sound-btn" id="soundToggle" aria-label="Toggle sound">🔊</button>
+      <button class="burger" id="burgerBtn" aria-expanded="false" aria-label="Toggle menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+  <div class="mobile-nav" id="mobileNav" aria-hidden="true">
+    <a href="../index.html" class="mobile-nav-link">🏠 Home</a>
+    <a href="daily.html" class="mobile-nav-link">☀️ Daily Drop</a>
+    <a href="playbook.html" class="mobile-nav-link">📖 Playbook</a>
+    <a href="quiz.html" class="mobile-nav-link">⚡ Rapid Fire</a>
+    <a href="flirt.html" class="mobile-nav-link">💘 Flirt Lab</a>
+    <a href="comebacks.html" class="mobile-nav-link">⚔️ Comebacks</a>
+    <a href="jokes.html" class="mobile-nav-link">🎪 Jokes Hub</a>
+    <a href="facts.html" class="mobile-nav-link active">🤯 Fun Facts</a>
+    <a href="wisdom.html" class="mobile-nav-link">☯️ Wisdom</a>
+    <a href="pokemon.html" class="mobile-nav-link">🎮 Pokémon</a>
+  </div>
+
+  <main class="main-content page-wrap page-enter">
+    <section class="section">
+
+      <!-- Header -->
+      <div class="mb-32">
+        <div class="subheading mb-8">You didn't know this</div>
+        <h1 class="display-lg">Fun Facts 🤯</h1>
+        <p class="body-lg mt-16" style="color:var(--text2);max-width:600px">
+          Useless but delightful facts and cat trivia, fetched live. Perfect for breaking the ice.
+        </p>
+      </div>
+
+      <!-- Source tabs + session stats row -->
+      <div class="flex items-center justify-between flex-wrap gap-16 mb-24">
+        <div class="tab-row" id="sourceTabs">
+          <button class="tab active" onclick="switchSource('useless', this)">🤯 Useless Facts</button>
+          <button class="tab" onclick="switchSource('cat', this)">🐈 Cat Facts</button>
+        </div>
+        <div class="session-counter">
+          <div class="session-stat">
+            <div class="session-stat-num" id="factCount">0</div>
+            <div class="session-stat-label">Facts Read</div>
+          </div>
+          <div style="width:1.5px;height:40px;background:var(--border)"></div>
+          <div class="session-stat">
+            <div class="session-stat-num" id="copiedCount">0</div>
+            <div class="session-stat-label">Copied</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Fact card -->
+      <div style="max-width:700px;margin:0 auto">
+        <div class="fact-card" id="factCard">
+          <div class="source-badge" id="sourceBadge">USELESS FACTS</div>
+          <div class="loading-pulse" id="loadingEl">
+            <div class="loading-dot"></div>
+            <div class="loading-dot"></div>
+            <div class="loading-dot"></div>
+          </div>
+          <p class="fact-text" id="factText" style="display:none"></p>
+          <a class="fact-source-link" id="factSourceLink" href="#" target="_blank" rel="noopener" style="display:none">
+            🔗 View Source
+          </a>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex gap-12 flex-wrap mt-24" style="justify-content:center">
+          <button class="btn btn-accent" onclick="nextFact()">🤯 Next Fact</button>
+          <button class="btn btn-outline" onclick="copyFact()">📋 Copy</button>
+        </div>
+      </div>
+
+      <!-- Attribution -->
+      <div style="max-width:700px;margin:40px auto 0;padding:20px;background:var(--surface2);border-radius:var(--r-lg);border:1.5px solid var(--border)">
+        <div style="font-size:12px;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px">Sources</div>
+        <div style="display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--text2)">
+          <span>🤯 <strong>Useless Facts</strong> — uselessfacts.jsph.pl · Free · No key</span>
+          <span>🐈 <strong>Cat Facts API</strong> — cat-fact.herokuapp.com · Free · No key</span>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-text">Comedy Playbook © 2025</div>
+    <div class="footer-links">
+      <a href="../index.html" class="footer-link">Home</a>
+      <a href="jokes.html" class="footer-link">Jokes</a>
+      <a href="wisdom.html" class="footer-link">Wisdom</a>
+      <a href="pokemon.html" class="footer-link">Pokémon</a>
+    </div>
+  </footer>
+
+  <script src="../js/sounds.js"></script>
+  <script src="../js/nav.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      initNav();
+      initSoundToggle();
+      fetchFact();
+    });
+
+    function initSoundToggle() {
+      const btn = document.getElementById('soundToggle');
+      let on = true;
+      btn.addEventListener('click', () => {
+        on = SOUNDS.toggle();
+        btn.textContent = on ? '🔊' : '🔇';
+      });
+    }
+
+    let currentSource = 'useless';
+    let currentFactText = '';
+    let factCount = 0;
+    let copiedCount = 0;
+
+    function switchSource(src, btn) {
+      currentSource = src;
+      SOUNDS.click();
+      document.querySelectorAll('#sourceTabs .tab').forEach(t => t.classList.remove('active'));
+      btn.classList.add('active');
+      const badges = { useless: 'USELESS FACTS', cat: 'CAT FACTS' };
+      document.getElementById('sourceBadge').textContent = badges[src];
+      fetchFact();
+    }
+
+    async function fetchFact() {
+      showLoading();
+      try {
+        if (currentSource === 'useless') {
+          await fetchUselessFact();
+        } else {
+          await fetchCatFact();
+        }
+        factCount++;
+        document.getElementById('factCount').textContent = factCount;
+      } catch (e) {
+        showError();
+      }
+    }
+
+    async function fetchUselessFact() {
+      const res = await fetch('https://uselessfacts.jsph.pl/api/v2/facts/random?language=en');
+      if (!res.ok) throw new Error('API error');
+      const data = await res.json();
+      currentFactText = data.text.replace(/`/g, "'");
+      showFact(currentFactText, data.source_url);
+    }
+
+    async function fetchCatFact() {
+      const res = await fetch('https://cat-fact.herokuapp.com/facts/random');
+      if (!res.ok) throw new Error('API error');
+      const data = await res.json();
+      currentFactText = data.text;
+      showFact(currentFactText, null);
+    }
+
+    function showLoading() {
+      document.getElementById('loadingEl').style.display = 'flex';
+      document.getElementById('factText').style.display = 'none';
+      document.getElementById('factSourceLink').style.display = 'none';
+    }
+
+    function showFact(text, sourceUrl) {
+      document.getElementById('loadingEl').style.display = 'none';
+      const el = document.getElementById('factText');
+      el.textContent = text;
+      el.style.display = 'block';
+
+      const link = document.getElementById('factSourceLink');
+      if (sourceUrl) {
+        link.href = sourceUrl;
+        link.style.display = 'inline-flex';
+      } else {
+        link.style.display = 'none';
+      }
+    }
+
+    function showError() {
+      document.getElementById('loadingEl').style.display = 'none';
+      const el = document.getElementById('factText');
+      el.textContent = "Couldn't load a fact right now. Check your connection and try again!";
+      el.style.display = 'block';
+      document.getElementById('factSourceLink').style.display = 'none';
+    }
+
+    window.nextFact = function() {
+      SOUNDS.swipe();
+      fetchFact();
+    };
+
+    window.copyFact = function() {
+      if (!currentFactText) return;
+      navigator.clipboard.writeText(currentFactText)
+        .then(() => {
+          copiedCount++;
+          document.getElementById('copiedCount').textContent = copiedCount;
+          showToast('📋 Fact copied!');
+        })
+        .catch(() => showToast('Select and copy manually'));
+      SOUNDS.copy();
+    };
+
+    window.showToast = function(msg) {
+      const existing = document.querySelector('.toast');
+      if (existing) existing.remove();
+      const t = document.createElement('div');
+      t.className = 'toast'; t.textContent = msg;
+      document.body.appendChild(t);
+      setTimeout(() => { t.classList.add('toast-out'); setTimeout(() => t.remove(), 300); }, 3000);
+    };
+  </script>
+</body>
+</html>

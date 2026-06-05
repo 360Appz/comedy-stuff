@@ -75,7 +75,7 @@
 
   <nav class="nav">
     <a href="../index.html" class="nav-logo">
-      <span class="nav-logo-dot"></span>COMEDY PLAYBOOK
+      <span class="nav-logo-dot"></span><span class="logo-full">COMEDY PLAYBOOK</span><span class="logo-short">CP</span>
     </a>
     <div class="nav-links">
       <a href="../index.html" class="nav-link">Home</a>
@@ -84,6 +84,10 @@
       <a href="quiz.html" class="nav-link">Rapid Fire</a>
       <a href="flirt.html" class="nav-link">Flirt Lab</a>
       <a href="comebacks.html" class="nav-link">Comebacks</a>
+      <a href="jokes.html" class="nav-link">Jokes</a>
+      <a href="facts.html" class="nav-link">Fun Facts</a>
+      <a href="wisdom.html" class="nav-link">Wisdom</a>
+      <a href="pokemon.html" class="nav-link">Pokémon</a>
     </div>
     <div class="nav-actions">
       <button class="nav-sound-btn" id="soundToggle" aria-label="Toggle sound">🔊</button>
@@ -99,6 +103,10 @@
     <a href="quiz.html" class="mobile-nav-link">⚡ Rapid Fire</a>
     <a href="flirt.html" class="mobile-nav-link">💘 Flirt Lab</a>
     <a href="comebacks.html" class="mobile-nav-link">⚔️ Comebacks</a>
+    <a href="jokes.html" class="mobile-nav-link">🎪 Jokes Hub</a>
+    <a href="facts.html" class="mobile-nav-link">🤯 Fun Facts</a>
+    <a href="wisdom.html" class="mobile-nav-link">☯️ Wisdom</a>
+    <a href="pokemon.html" class="mobile-nav-link">🎮 Pokémon</a>
   </div>
 
   <main class="main-content page-wrap page-enter">
@@ -109,7 +117,7 @@
           <div class="subheading mb-8">Refreshes at midnight</div>
           <h1 class="display-lg">Today's Drop ☀️</h1>
         </div>
-        <div style="text-align:right">
+        <div style="text-align:right;display:none">
           <div style="font-size:12px;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:1px">Next drop in</div>
           <div class="countdown" id="countdownTimer">--:--:--</div>
         </div>
@@ -221,6 +229,7 @@
   <script src="../js/data.js"></script>
   <script src="../js/engine.js"></script>
   <script src="../js/sounds.js"></script>
+  <script src="../js/nav.js"></script>
   <script>
     document.addEventListener('DOMContentLoaded', () => {
       ENGINE.applyHourlyTheme();
@@ -234,17 +243,6 @@
       initSwipeGestures();
     });
 
-    // Nav
-    function initNav() {
-      const burger = document.getElementById('burgerBtn');
-      const nav = document.getElementById('mobileNav');
-      burger.addEventListener('click', () => {
-        const open = nav.classList.toggle('open');
-        burger.setAttribute('aria-expanded', open);
-        nav.setAttribute('aria-hidden', !open);
-        SOUNDS.click();
-      });
-    }
     function initSoundToggle() {
       const btn = document.getElementById('soundToggle');
       let on = true;
